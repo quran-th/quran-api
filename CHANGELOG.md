@@ -1,3 +1,9 @@
+## [1.28.1](https://github.com/quran-th/quran-api/compare/v1.28.0...v1.28.1) (2026-12-06)
+
+### Bug Fixes
+
+* **pauses:** start ayah 1 in the real quiet, not a dip inside the first word ([#21](https://github.com/quran-th/quran-api/issues/21)) ([047b978](https://github.com/quran-th/quran-api/commit/047b9786bc340b04afd2bc1101e2b04a089d0471))
+
 # [1.28.0](https://github.com/quran-th/quran-api/compare/v1.27.0...v1.28.0) (2026-11-21)
 
 ### Features
