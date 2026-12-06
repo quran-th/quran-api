@@ -43,6 +43,11 @@ const MIN_RUN_MS = 60
 const ALGO_VERSION = 2
 // How far before ayah 1's `from` its preceding quiet may end (see headQuiet)
 const HEAD_LOOKBACK_MS = 1000
+// A quiet run before ayah 1 this long is a real gap; shorter ones can be a dip inside the first
+// word (Salimi's الم dips for 130 ms between "a" and "lif"). Same length the player treats as a stop
+const HEAD_MIN_RUN_MS = 300
+// Bump when headQuiet changes; files measured by an older one get their head redone (first seconds only)
+const HEAD_ALGO_VERSION = 2
 // A quiet run this long after the last ayah's `to` counts as the end of the recitation
 const TAIL_MIN_PAUSE_MS = 300
 // Quiet = 20 dB under the speech level (p98), but at least 8 dB above the noise floor (p5),
@@ -187,13 +192,16 @@ async function readExisting(out) {
  * The quiet just before ayah 1's voice: the quiet run containing its `from`, else the last one
  * ending at or before `from` within HEAD_LOOKBACK_MS. mp3quran's `from` can sit ~500 ms after the
  * voice starts; looking back further would walk through a basmala read straight into ayah 1.
+ * Runs of HEAD_MIN_RUN_MS or more win over shorter ones, which may be a dip inside the first word
+ * after the voice already started; with none that long, the nearest short one is kept.
  * null when there is none, and the player then falls back to a fixed lead before `from`.
  */
 function headQuiet(runs, from) {
+  const long = ([s, e]) => e - s >= HEAD_MIN_RUN_MS
   const containing = runs.find(([s, e]) => s <= from && from <= e)
-  if (containing) return containing
+  if (containing && long(containing)) return containing
   const before = runs.filter(([, e]) => e <= from && e >= from - HEAD_LOOKBACK_MS)
-  return before.length ? before[before.length - 1] : null
+  return before.filter(long).at(-1) ?? containing ?? before.at(-1) ?? null
 }
 
 /** Readers (the API upload, a concurrent run) never see a half-written file. */
@@ -209,6 +217,7 @@ async function addHead(existing, timings, verses, out) {
   const from = verses[0].from
   const db = levels(await decode(timings.audioUrl, Math.ceil((from + HEAD_LOOKBACK_MS) / 1000) + 2))
   existing.head = headQuiet(quietRuns(db, existing.levelsDb.threshold), from)
+  existing.headAlgo = HEAD_ALGO_VERSION
   await writeAtomic(out, JSON.stringify(existing))
   return existing.head ? `head ${existing.head[0]}-${existing.head[1]} (ayah 1 from ${from})` : `no quiet before ayah 1 (from ${from})`
 }
@@ -221,7 +230,7 @@ async function measure(reciterId, chapter) {
   if (verses.length === 0 || !timings.audioUrl) throw new Error('timings have no audio or ayahs')
   const existing = await readExisting(out)
   if (existing && !args.force && matchesTimings(existing, timings.audioUrl, verses.map((v) => v.verseKey))) {
-    return 'head' in existing ? ['unchanged', ''] : ['head', await addHead(existing, timings, verses, out)]
+    return existing.headAlgo === HEAD_ALGO_VERSION ? ['unchanged', ''] : ['head', await addHead(existing, timings, verses, out)]
   }
   const status = !existing ? 'new' : args.force ? 'forced' : 'stale'
   const audioFile = path.join(cacheRoot, String(reciterId), `${chapter}.mp3`)
@@ -263,6 +272,7 @@ async function analyse(reciterId, chapter, timings, verses, audioFile, out) {
     verses: verses.map((v) => v.verseKey),
     pauses,
     head: headQuiet(runs, verses[0].from),
+    headAlgo: HEAD_ALGO_VERSION,
   }))
   if (!args['keep-audio']) await rm(audioFile, { force: true })
   const boundaries = pauses.slice(0, -1)
