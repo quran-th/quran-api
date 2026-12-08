@@ -23,6 +23,10 @@ On 2026-11-17, 14 stale clips (4,960 characters) were regenerated for release 20
 
 On 2026-11-22, the local text snapshot was patched for the 7 source 4 verses in release 2026.11.21 (checked against the live API first, recorded in `meta.localPatches`), and 7 clips (3,183 characters) were regenerated with no failures: 3:18, 3:33, 4:1, 4:2, 38:24, 38:73 and 38:74. 3:33 and 38:24, 38:73 and 38:74 change สูญูด to สุญูด, so the `สุหยูด` pronunciation rule now applies to them. Surahs 3, 4 and 38 were rebuilt (max drift 1 ms), uploaded to production R2 with `--make-current`, and `verify.mjs` passed (3 checked, 0 failed). Every part in surahs 3 and 4 was re-encoded rather than reused from the previous build, so each got a new name. Old R2 files left behind (not deleted): 179 for surah 4 and 1 for 38; the surah 3 count was not captured (about 200, all its previous parts and whole file). `audioRegen` is reported done on the release index.
 
+## Release 2026.12.08 regen
+
+On 2026-12-09, the local text snapshot was patched for 4:138, the only verse in release 2026.12.08 (จงแจ้งข่าวร้าย back to จงแจ้งข่าวดี with a bracketed note that the phrase is ironic, recorded in `meta.localPatches`), and 1 clip (211 characters) was regenerated with no failures. Surah 4 was rebuilt (max drift 1 ms), uploaded to production R2 with `--make-current` (whole file `4.21af4e8b.mp3`), and `verify.mjs` passed (1 checked, 0 failed). All 177 surah 4 files were re-encoded and renamed; 359 old surah 4 R2 files are left behind (not deleted). `audioRegen` is reported done on the release index. The first attempt failed with HTTP 401 because the old ElevenLabs key was no longer valid. The replacement key only has text-to-speech access, so listing voices or models returns 401 with it.
+
 ## Resuming
 
 If any clip needs regenerating, from `quran-api/`:
