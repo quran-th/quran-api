@@ -31,6 +31,7 @@
     "db:verify": "node scripts/quran-database/verify.mjs",
     "db:release": "node scripts/quran-database/release.mjs",
     "test:internal": "node --test \"scripts/internal/test/*.test.mjs\"",
+    "db:indexnow": "node scripts/quran-database/indexnow.mjs",
     "test:quran-database": "node --test \"scripts/quran-database/test/*.test.mjs\"",
     "prepare": "husky"
   },
