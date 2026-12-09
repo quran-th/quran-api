@@ -1,3 +1,9 @@
+# [1.30.0](https://github.com/quran-th/quran-api/compare/v1.29.0...v1.30.0) (2026-12-09)
+
+### Features
+
+* db:indexnow release step submits changed reading sections to IndexNow ([4d7de8d](https://github.com/quran-th/quran-api/commit/4d7de8d780ae43200603343d7b8e2160ca334acb))
+
 # [1.29.0](https://github.com/quran-th/quran-api/compare/v1.28.1...v1.29.0) (2026-12-09)
 
 ### Features
