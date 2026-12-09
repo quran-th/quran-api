@@ -1,3 +1,9 @@
+# [1.29.0](https://github.com/quran-th/quran-api/compare/v1.28.1...v1.29.0) (2026-12-09)
+
+### Features
+
+* GET /surahs/last-modified, per-ayah last update date for sitemap lastmod ([d75a4f2](https://github.com/quran-th/quran-api/commit/d75a4f2f70b6ae0a2dbb1876d8733001ce42d836))
+
 ## [1.28.1](https://github.com/quran-th/quran-api/compare/v1.28.0...v1.28.1) (2026-12-06)
 
 ### Bug Fixes
