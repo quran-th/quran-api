@@ -36,6 +36,7 @@ export const PRONUNCIATIONS = [
   ['ซามูด', ' ثَمُود '],
   ['ฮะรอม', 'หะหร่อม'],
   ['หะรอม', 'หะหร่อม'],
+  ['วะฮียฺ', 'วะฮี'],
 ]
 
 // Spoken-text rules, applied in this order. The snapshot text is never modified.
