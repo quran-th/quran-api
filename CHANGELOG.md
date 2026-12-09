@@ -1,3 +1,9 @@
+## [1.31.2](https://github.com/quran-th/quran-api/compare/v1.31.1...v1.31.2) (2026-12-09)
+
+### Bug Fixes
+
+* **translation-audio:** speak วะฮียฺ as วะฮี ([8b18348](https://github.com/quran-th/quran-api/commit/8b18348b426e86a33eaa196456adf1d82b39bd0f))
+
 ## [1.31.1](https://github.com/quran-th/quran-api/compare/v1.31.0...v1.31.1) (2026-12-09)
 
 ### Bug Fixes
