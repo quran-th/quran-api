@@ -1,3 +1,9 @@
+## [1.31.1](https://github.com/quran-th/quran-api/compare/v1.31.0...v1.31.1) (2026-12-09)
+
+### Bug Fixes
+
+* **auth:** /auth/me reads role and active flag from the database, not the token ([ead9067](https://github.com/quran-th/quran-api/commit/ead9067281929cd4550a1141131e6a3bbaf6ca99))
+
 # [1.31.0](https://github.com/quran-th/quran-api/compare/v1.30.0...v1.31.0) (2026-12-09)
 
 ### Features
