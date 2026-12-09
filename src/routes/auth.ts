@@ -153,16 +153,24 @@ auth.openapi(
       },
     },
   }),
-  (c) => {
+  // Reads the contributor row, not the token, so a role change or deactivation applies before the 7-day token expires.
+  async (c) => {
     const payload = c.get("contributor");
+    const row = await c.env.DB.prepare(
+      "SELECT id, email, role, is_active FROM contributors WHERE id = ? LIMIT 1",
+    )
+      .bind(Number(payload.sub))
+      .first<{ id: number; email: string; role: string; is_active: number }>();
+    if (!row || row.is_active !== 1) {
+      return c.json(
+        { success: false as const, message: "Account deactivated" },
+        401,
+      );
+    }
     return c.json(
       {
         success: true as const,
-        contributor: {
-          id: payload.sub,
-          email: payload.email,
-          role: payload.role,
-        },
+        contributor: { id: row.id, email: row.email, role: row.role },
       },
       200,
     );
