@@ -1,3 +1,9 @@
+# [1.31.0](https://github.com/quran-th/quran-api/compare/v1.30.0...v1.31.0) (2026-12-09)
+
+### Features
+
+* release:sync derives each release step's status from the real state ([a879649](https://github.com/quran-th/quran-api/commit/a8796491121752795419021cbc387ed4af2115d5))
+
 # [1.30.0](https://github.com/quran-th/quran-api/compare/v1.29.0...v1.30.0) (2026-12-09)
 
 ### Features
