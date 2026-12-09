@@ -82,6 +82,7 @@ app.use("/*", (c, next) =>
   c.req.path.startsWith("/internal") ? next() : publicCors(c, next),
 );
 
+app.use("/surahs/last-modified", edgeCache);
 app.use("/surahs/:id", edgeCache);
 app.use("/surahs/:id/mushaf-pages", edgeCache);
 app.use("/translation-sources", edgeCache);
@@ -211,6 +212,41 @@ app.openapi(
     );
   },
 );
+
+// ─── GET /surahs/last-modified ───────────────────────────────────────────────
+// Day each verse's text of one translation source was last written, for the
+// web sitemap's <lastmod>. Registered before /surahs/{id} so it is not read as an id.
+// Rows without a timestamp are left out: a missing date means unknown.
+
+app.get("/surahs/last-modified", async (c) => {
+  const raw = c.req.query("sourceId");
+  const sourceId = raw === undefined ? null : Number(raw);
+  if (sourceId !== null && !Number.isInteger(sourceId)) {
+    return c.json({ success: false, message: "Invalid sourceId" }, 400);
+  }
+
+  try {
+    const { results } = await c.env.DB.prepare(
+      `SELECT surah_number AS surah, verse_number AS verse,
+              strftime('%Y-%m-%d', last_updated, 'unixepoch') AS day
+       FROM verse_translations
+       WHERE source_id = COALESCE(?, (SELECT id FROM translation_sources WHERE is_default = 1))
+         AND last_updated IS NOT NULL
+       ORDER BY surah_number, verse_number`,
+    )
+      .bind(sourceId)
+      .all<{ surah: number; verse: number; day: string }>();
+
+    const data: Record<string, Record<string, string>> = {};
+    for (const { surah, verse, day } of results ?? []) {
+      (data[surah] ??= {})[verse] = day;
+    }
+    return c.json({ success: true, data });
+  } catch (e) {
+    console.error("Error reading verse last-modified dates:", e);
+    return c.json({ success: false, message: "Server error" }, 500);
+  }
+});
 
 // ─── GET /surahs/:id ──────────────────────────────────────────────────────────
 // Returns a single surah with its Arabic verses and Thai translations.
