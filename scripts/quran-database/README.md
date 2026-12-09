@@ -148,6 +148,22 @@ that runs the CLI.
 - Reporting is best effort: when it fails the tools print a warning and carry on. Only the initial
   read of the record with `--release` is required, because the checks above depend on it.
 - The audio scripts take the same flag; see `scripts/translation-audio/README.md`.
+- `sync-release.mjs <version> [--db DIR] [--dry-run] [--steps a,b] [--audio] [--audio-set v1]`
+  (`npm run release:sync -- <version>`) derives every step's status from the real state and writes the
+  ones that changed with `putStep`. It reads the release with `CONTRIBUTE_TOKEN` and writes with
+  `RELEASE_KEY`; `API_URL` only points the audio verify at another API. It prints `old -> new` per step,
+  writes nothing for an unchanged step or with `--dry-run`, prints `DOWNGRADE` when it moves a `done`
+  step back, and exits 1 only when a step is `failed` (2 when a write failed). A check that cannot run
+  (tool missing, network down) prints `cannot verify` and writes nothing for that step.
+
+  | Step | Done when |
+  | --- | --- |
+  | `dbApply` | the record has `changelogMaxId` and the data checkout's export exists (production D1 is not queried: that needs `INTERNAL_KEY`); otherwise `cannot verify` |
+  | `export` | `changes/<v>.csv`, `releases/<v>.md` exist and every `data/<slug>.meta.json` is at `>= <v>`; else `pending` |
+  | `verify` | the data checkout passes `verifyRepository` (the logic of `verify.mjs`); `failed` with the first problem otherwise; not checked while `export` is not done |
+  | `tag` | `git rev-parse` finds `refs/tags/v<v>` locally and `git ls-remote --tags origin v<v>` returns it |
+  | `githubRelease` | `gh release view v<v> --repo quran-th/quran-database --json assets` lists `quran-database-<v>.zip`; no `gh` is `cannot verify` |
+  | `audioRegen` | only with `--audio` (needs the local text snapshot): the `generate.mjs --dry-run` over the release's changed source 4 ayahs reports 0 clips to generate and `translation-audio/verify.mjs` passes for their surahs; `N clips stale in surahs ...` is `pending`; no changed verses is `skipped` |
 
 ## Release notes
 
