@@ -116,5 +116,8 @@ console.log(
 );
 if (release.length) console.log(reportStep("githubRelease"));
 console.log(
+  `# then tell search engines which pages changed (needs INDEXNOW_KEY; --dry-run lists the URLs):\nnpm run db:indexnow -- ${version} --db ${dbDir}`,
+);
+console.log(
   `# then empty ${relative(API_ROOT, OVERRIDES_FILE)} (keep the header line) and commit that in quran-api`,
 );

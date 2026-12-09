@@ -30,6 +30,7 @@
     "db:export": "node scripts/quran-database/export.mjs",
     "db:verify": "node scripts/quran-database/verify.mjs",
     "db:release": "node scripts/quran-database/release.mjs",
+    "db:indexnow": "node scripts/quran-database/indexnow.mjs",
     "test:quran-database": "node --test \"scripts/quran-database/test/*.test.mjs\"",
     "prepare": "husky"
   },

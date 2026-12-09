@@ -53,6 +53,17 @@ gh release upload v2026.11.14 ../quran-database/out/quran-database-2026.11.14.zi
    `scripts/bundle.mjs`, which checks it against `meta.json`'s `sha256`) and `<slug>.meta.json`,
    built in the git-ignored `out/` of the data checkout.
 3. If `overrides.csv` had rows, empty it (keep the header) and commit that in quran-api.
+4. Tell search engines (IndexNow) which reader pages changed, once the new text is live in production:
+
+   ```sh
+   npm run db:indexnow -- <version> --dry-run   # lists the URLs
+   INDEXNOW_KEY=... npm run db:indexnow -- <version>
+   ```
+
+   It reads `changes/<version>.csv` and maps each changed verse to its Mushaf section's canonical URL on
+   `https://read.quran.in.th`: source 3 to the plain URL, source 4 to `?translation=4`. The section
+   boundaries come from the same `surah-page-mapping.json` as the reader's sitemap. The key is the one
+   the reader serves at `/<key>.txt` (its `NUXT_INDEXNOW_KEY`); it is never printed or committed.
 
 ### What the export does
 
