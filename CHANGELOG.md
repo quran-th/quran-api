@@ -1,3 +1,9 @@
+## [1.33.2](https://github.com/quran-th/quran-api/compare/v1.33.1...v1.33.2) (2026-12-11)
+
+### Bug Fixes
+
+* **ayah-topics:** reword the reader-facing note ([d9249d0](https://github.com/quran-th/quran-api/commit/d9249d0c16c50837ab19c2c43de131b548e2e429))
+
 ## [1.33.1](https://github.com/quran-th/quran-api/compare/v1.33.0...v1.33.1) (2026-12-11)
 
 ### Bug Fixes
