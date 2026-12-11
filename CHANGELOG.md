@@ -1,3 +1,9 @@
+## [1.33.1](https://github.com/quran-th/quran-api/compare/v1.33.0...v1.33.1) (2026-12-11)
+
+### Bug Fixes
+
+* **ayah-topics:** reader-facing note without the internal status name ([e6c8bd1](https://github.com/quran-th/quran-api/commit/e6c8bd164a1adc15ecab6284d639ca469ccba4c4))
+
 # [1.33.0](https://github.com/quran-th/quran-api/compare/v1.32.0...v1.33.0) (2026-12-11)
 
 ### Features
