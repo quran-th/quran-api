@@ -1,3 +1,9 @@
+# [1.32.0](https://github.com/quran-th/quran-api/compare/v1.31.2...v1.32.0) (2026-12-11)
+
+### Features
+
+* **ayah-themes:** serve ayah themes from D1, edge-cached under content_version ([011aa1c](https://github.com/quran-th/quran-api/commit/011aa1c4d5d7ded4f65eea6e0feeb011dd997f92))
+
 ## [1.31.2](https://github.com/quran-th/quran-api/compare/v1.31.1...v1.31.2) (2026-12-09)
 
 ### Bug Fixes
