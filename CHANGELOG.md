@@ -1,3 +1,9 @@
+# [1.33.0](https://github.com/quran-th/quran-api/compare/v1.32.0...v1.33.0) (2026-12-11)
+
+### Features
+
+* **ayah-topics:** serve ayah themes at /ayah-topics instead of /ayah-themes ([801d50f](https://github.com/quran-th/quran-api/commit/801d50f93b695696659afb2f07e5dca849a76de8))
+
 # [1.32.0](https://github.com/quran-th/quran-api/compare/v1.31.2...v1.32.0) (2026-12-11)
 
 ### Features
