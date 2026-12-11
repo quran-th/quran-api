@@ -96,8 +96,8 @@ curl https://api.quran.in.th/ayah-topics/2?ayah=137
     "license": "Not yet confirmed (as stated on the QUL resource page)"
   },
   "note": {
-    "th": "ชื่อหัวข้อนี้เป็นฉบับร่างที่เขียนด้วย AI และยังไม่ผ่านการตรวจทาน ...",
-    "en": "This topic title is an AI draft that has not been reviewed yet. ..."
+    "th": "หัวข้อเนื้อหากลุ่มอายะห์ภาษาไทย แปลด้วยระบบแปลอัตโนมัติด้วย AI ...",
+    "en": "Thai ayah-group topic titles, translated automatically by AI ..."
   },
   "surah": 2,
   "ayah": 137,

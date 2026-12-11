@@ -143,7 +143,7 @@ test("GET / returns every theme with version, source and note", async () => {
   const body = await res.json();
   assert.equal(body.version, version);
   assert.deepEqual(body.source, SOURCE);
-  assert.match(body.note.en, /AI draft/);
+  assert.match(body.note.en, /translated automatically by AI/);
   assert.doesNotMatch(body.note.th, /ai-draft/);
   assert.deepEqual(body.themes, ROWS);
   assert.equal(res.headers.get("ETag"), `"ayah-topics-${version}"`);

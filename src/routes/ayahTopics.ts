@@ -22,8 +22,8 @@ const CACHE_CONTROL =
   "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
 
 const NOTE = {
-  th: "ชื่อหัวข้อนี้เป็นฉบับร่างที่เขียนด้วย AI และยังไม่ผ่านการตรวจทาน ไม่ใช่คำแปลอัลกุรอานหรือตัฟซีร",
-  en: "This topic title is an AI draft that has not been reviewed yet. It is not a translation of the Quran or a tafsir.",
+  th: "หัวข้อเนื้อหากลุ่มอายะห์ภาษาไทย แปลด้วยระบบแปลอัตโนมัติด้วย AI ยังไม่ผ่านการตรวจทานโดยทีมงาน ไม่ใช่คำแปลอัลกุรอานหรือตัฟซีร",
+  en: "Thai ayah-group topic titles, translated automatically by AI and not yet reviewed by the team. They are not a translation of the Quran or a tafsir.",
 };
 
 const THEME_COLUMNS = `surah_number AS surah, ayah_from AS "from", ayah_to AS "to",
