@@ -13,7 +13,7 @@ const ORIGINAL_CACHE_CONTROL = "x-origin-cache-control";
 
 let versionMemo: { value: number; fetchedAt: number } | null = null;
 
-async function contentVersion(db: D1Database): Promise<number | null> {
+export async function contentVersion(db: D1Database): Promise<number | null> {
   const now = Date.now();
   if (versionMemo && now - versionMemo.fetchedAt < VERSION_REFRESH_MS) {
     return versionMemo.value;

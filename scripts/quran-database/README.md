@@ -112,11 +112,11 @@ The release index in contribute (`docs/TRANSLATION_RELEASE.md`) records each rel
 changed verses. The tooling reads and reports to it with `--release <version>`; without the flag
 nothing calls the network beyond the API.
 
-| Env | Use |
-| --- | --- |
-| `CONTRIBUTE_URL` | base URL, default `https://contribute.quran.in.th` |
-| `CONTRIBUTE_TOKEN` | admin JWT; **needed to read** a release (the GET routes reject the release key) |
-| `RELEASE_KEY` | CLI release key, sent as `X-Release-Key`; used to report steps and verses (the two PUT routes) |
+| Env                | Use                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `CONTRIBUTE_URL`   | base URL, default `https://contribute.quran.in.th`                                             |
+| `CONTRIBUTE_TOKEN` | admin JWT; **needed to read** a release (the GET routes reject the release key)                |
+| `RELEASE_KEY`      | CLI release key, sent as `X-Release-Key`; used to report steps and verses (the two PUT routes) |
 
 `RELEASE_KEY` is separate from `INTERNAL_KEY`, the service key between the contribute worker and quran-api.
 Operators must never hold `INTERNAL_KEY`, and the tooling never sends it. Redirects from contribute are
@@ -156,14 +156,14 @@ that runs the CLI.
   step back, and exits 1 only when a step is `failed` (2 when a write failed). A check that cannot run
   (tool missing, network down) prints `cannot verify` and writes nothing for that step.
 
-  | Step | Done when |
-  | --- | --- |
-  | `dbApply` | the record has `changelogMaxId` and the data checkout's export exists (production D1 is not queried: that needs `INTERNAL_KEY`); otherwise `cannot verify` |
-  | `export` | `changes/<v>.csv`, `releases/<v>.md` exist and every `data/<slug>.meta.json` is at `>= <v>`; else `pending` |
-  | `verify` | the data checkout passes `verifyRepository` (the logic of `verify.mjs`); `failed` with the first problem otherwise; not checked while `export` is not done |
-  | `tag` | `git rev-parse` finds `refs/tags/v<v>` locally and `git ls-remote --tags origin v<v>` returns it |
-  | `githubRelease` | `gh release view v<v> --repo quran-th/quran-database --json assets` lists `quran-database-<v>.zip`; no `gh` is `cannot verify` |
-  | `audioRegen` | only with `--audio` (needs the local text snapshot): the `generate.mjs --dry-run` over the release's changed source 4 ayahs reports 0 clips to generate and `translation-audio/verify.mjs` passes for their surahs; `N clips stale in surahs ...` is `pending`; no changed verses is `skipped` |
+  | Step            | Done when                                                                                                                                                                                                                                                                                      |
+  | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `dbApply`       | the record has `changelogMaxId` and the data checkout's export exists (production D1 is not queried: that needs `INTERNAL_KEY`); otherwise `cannot verify`                                                                                                                                     |
+  | `export`        | `changes/<v>.csv`, `releases/<v>.md` exist and every `data/<slug>.meta.json` is at `>= <v>`; else `pending`                                                                                                                                                                                    |
+  | `verify`        | the data checkout passes `verifyRepository` (the logic of `verify.mjs`); `failed` with the first problem otherwise; not checked while `export` is not done                                                                                                                                     |
+  | `tag`           | `git rev-parse` finds `refs/tags/v<v>` locally and `git ls-remote --tags origin v<v>` returns it                                                                                                                                                                                               |
+  | `githubRelease` | `gh release view v<v> --repo quran-th/quran-database --json assets` lists `quran-database-<v>.zip`; no `gh` is `cannot verify`                                                                                                                                                                 |
+  | `audioRegen`    | only with `--audio` (needs the local text snapshot): the `generate.mjs --dry-run` over the release's changed source 4 ayahs reports 0 clips to generate and `translation-audio/verify.mjs` passes for their surahs; `N clips stale in surahs ...` is `pending`; no changed verses is `skipped` |
 
 ## Release notes
 
@@ -263,10 +263,34 @@ These belong to the production database and should be fixed there; the next expo
 - **Basmala in the Arabic:** the API puts the basmala inside the first verse of each surah. Arabic
   is not exported, but API consumers should know.
 
+## Ayah themes sync
+
+`sync-themes.mjs` replaces the D1 `ayah_themes` table (served at `GET /ayah-themes`) with the data
+checkout's `ayah-themes/ayah-themes.csv`, and copies the credit from `ayah-themes/meta.json` into
+`ayah_theme_source`.
+
+```sh
+npm run db:themes:sync -- --db ../quran-database --local --dry-run   # validate, show counts
+npm run db:themes:sync -- --db ../quran-database --local
+npm run db:themes:sync -- --db ../quran-database --remote            # production
+```
+
+- **Checks first:** the exact header, surah 1-114, `1 <= ayah_from <= ayah_to <=` the surah's verse
+  count (from `src/data/surahs.ts`), non-empty titles, `status` `ai-draft` or `reviewed`, no
+  overlapping ranges, and `meta.json` `themeCount` equal to the row count. Every problem is listed
+  and nothing is written.
+- **Never shrinks silently:** prints the table's row count and `content_version` before and after,
+  and refuses when the CSV has fewer rows than the table unless `--force` is given.
+- **All or nothing:** the DELETE and every INSERT go to `wrangler d1 execute --file` as one file. A
+  failing statement leaves the old rows (checked locally with a deliberately broken file).
+- **Cache:** triggers bump `content_version`, so the edge-cached responses change within a minute.
+- `--db` is checked like the other commands (top of a quran-th/quran-database checkout).
+
 ## Tests
 
 ```sh
 npm run test:quran-database
+npm run test:ayah-themes      # GET /ayah-themes: shapes, ETag/304, edge cache hit, version bump
 ```
 
 Offline, using `test/fixtures/api`: real API output for surahs 1, 108 and 112 of sources 3 and 4,

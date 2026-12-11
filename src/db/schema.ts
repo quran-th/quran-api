@@ -238,3 +238,41 @@ export const changelog = sqliteTable("changelog", {
     sql`(strftime('%s', 'now'))`,
   ),
 });
+
+// Section titles for ranges of consecutive ayahs, synced from quran-database
+// (ayah-themes/ayah-themes.csv) by scripts/quran-database/sync-themes.mjs.
+export const ayahThemes = sqliteTable(
+  "ayah_themes",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    surahNumber: integer("surah_number").notNull(),
+    ayahFrom: integer("ayah_from").notNull(),
+    ayahTo: integer("ayah_to").notNull(),
+    themeTh: text("theme_th").notNull(),
+    themeEn: text("theme_en").notNull(),
+    status: text("status", { enum: ["ai-draft", "reviewed"] }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).default(
+      sql`(strftime('%s', 'now'))`,
+    ),
+  },
+  (table) => ({
+    surahIdx: index("idx_ayah_themes_surah").on(table.surahNumber),
+    uniqueIdx: uniqueIndex("idx_ayah_themes_unique").on(
+      table.surahNumber,
+      table.ayahFrom,
+    ),
+  }),
+);
+
+// Credit for the themes dataset, copied from ayah-themes/meta.json on sync so a
+// licence change needs no deploy.
+export const ayahThemeSource = sqliteTable("ayah_theme_source", {
+  id: integer("id").primaryKey(),
+  name: text("name").notNull(),
+  publisher: text("publisher").notNull(),
+  url: text("url").notNull(),
+  license: text("license").notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).default(
+    sql`(strftime('%s', 'now'))`,
+  ),
+});

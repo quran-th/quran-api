@@ -70,6 +70,54 @@ npm run typecheck
 
 📖 **Full contributor guide**: See [CONTRIBUTING.md](./CONTRIBUTING.md) for detailed documentation on local development, testing, and contribution workflow.
 
+## Ayah themes
+
+Section titles for ranges of consecutive ayahs (1049 themes covering 6200 of the 6236 ayahs). Public, no auth, CORS open.
+
+| Method | Endpoint                     | Returns                                                                                                   |
+| ------ | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
+| GET    | `/ayah-themes`               | Every theme                                                                                               |
+| GET    | `/ayah-themes/:surah`        | The themes of one surah (1-114)                                                                           |
+| GET    | `/ayah-themes/:surah?ayah=N` | The theme covering that ayah, or `theme: null` for the uncovered ayahs (2:134, 40:61, 54:45-55, 55:56-78) |
+
+```sh
+curl https://api.quran.in.th/ayah-themes/2?ayah=137
+```
+
+```json
+{
+  "version": 5249,
+  "source": {
+    "name": "Ayah theme",
+    "publisher": "QUL (Quranic Universal Library) by Tarteel",
+    "url": "https://qul.tarteel.ai/resources/ayah-theme/ayah-theme",
+    "license": "Not yet confirmed (as stated on the QUL resource page)"
+  },
+  "note": {
+    "th": "ชื่อหัวข้อภาษาไทยที่มีสถานะ ai-draft ...",
+    "en": "Thai titles with status ai-draft ..."
+  },
+  "surah": 2,
+  "ayah": 137,
+  "theme": {
+    "surah": 2,
+    "from": 136,
+    "to": 137,
+    "th": "ศรัทธาต่อบรรดานบีโดยไม่แบ่งแยก",
+    "en": "Order of Allah to believe in all Prophets without discrimination",
+    "status": "ai-draft"
+  }
+}
+```
+
+`/ayah-themes` and `/ayah-themes/:surah` return `themes: [...]` of the same objects instead of `ayah`/`theme`. Invalid numbers get a 400.
+
+**Credit.** The ranges and English titles come from the [Ayah theme](https://qul.tarteel.ai/resources/ayah-theme/ayah-theme) dataset of QUL (Quranic Universal Library) by Tarteel, whose licence QUL lists as "Not yet confirmed". The Thai titles are by the Open Thai Quran Project; while `status` is `ai-draft` they are AI drafts no person has reviewed, and they are not a translation of the Quran or a tafsir.
+
+**Caching.** Responses are cached in each Cloudflare data center (Cache API) under `content_version`, so D1 is read only on a miss. `ETag` is `"ayah-themes-<content_version>"` and a matching `If-None-Match` (weak or strong, a list or `*`) gets a 304 without touching the cache or D1. `Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800`. Any write to `ayah_themes` bumps `content_version` (triggers in migration `0014_ayah_themes.sql`), so new data shows within a minute without a purge.
+
+**Data flow.** Thai titles are edited at contribute.quran.in.th and exported to [quran-database](https://github.com/quran-th/quran-database) `ayah-themes/`; this API loads that folder with `npm run db:themes:sync` (see `scripts/quran-database/README.md`, "Ayah themes sync").
+
 ## Deployment
 
 Automatically deployed to Cloudflare Workers via GitHub Actions on push to `main`.

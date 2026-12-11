@@ -33,7 +33,9 @@
     "test:internal": "node --test \"scripts/internal/test/*.test.mjs\"",
     "db:indexnow": "node scripts/quran-database/indexnow.mjs",
     "release:sync": "node scripts/quran-database/sync-release.mjs",
+    "db:themes:sync": "node scripts/quran-database/sync-themes.mjs",
     "test:quran-database": "node --test \"scripts/quran-database/test/*.test.mjs\"",
+    "test:ayah-themes": "node --test \"scripts/ayah-themes/test/*.test.mjs\"",
     "prepare": "husky"
   },
   "lint-staged": {
