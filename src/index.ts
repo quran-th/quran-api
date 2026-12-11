@@ -15,7 +15,7 @@ import contributor from "./routes/contributor";
 import admin from "./routes/admin";
 import reports from "./routes/reports";
 import internal from "./routes/internal";
-import ayahThemes from "./routes/ayahThemes";
+import ayahTopics from "./routes/ayahTopics";
 import { edgeCache } from "./middleware/edgeCache";
 
 import {
@@ -1375,7 +1375,7 @@ app.route("/contributor", contributor);
 app.route("/admin", admin);
 app.route("/reports", reports);
 app.route("/internal", internal);
-app.route("/ayah-themes", ayahThemes);
+app.route("/ayah-topics", ayahTopics);
 
 // ─── OpenAPI spec + Swagger UI ────────────────────────────────────────────────
 // Register the bearer auth security scheme so it appears in the Swagger UI

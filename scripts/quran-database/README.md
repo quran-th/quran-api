@@ -265,7 +265,7 @@ These belong to the production database and should be fixed there; the next expo
 
 ## Ayah themes sync
 
-`sync-themes.mjs` replaces the D1 `ayah_themes` table (served at `GET /ayah-themes`) with the data
+`sync-themes.mjs` replaces the D1 `ayah_themes` table (served at `GET /ayah-topics`) with the data
 checkout's `ayah-themes/ayah-themes.csv`, and copies the credit from `ayah-themes/meta.json` into
 `ayah_theme_source`.
 
@@ -290,7 +290,7 @@ npm run db:themes:sync -- --db ../quran-database --remote            # productio
 
 ```sh
 npm run test:quran-database
-npm run test:ayah-themes      # GET /ayah-themes: shapes, ETag/304, edge cache hit, version bump
+npm run test:ayah-themes      # GET /ayah-topics: shapes, ETag/304, edge cache hit, version bump
 ```
 
 Offline, using `test/fixtures/api`: real API output for surahs 1, 108 and 112 of sources 3 and 4,

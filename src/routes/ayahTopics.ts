@@ -29,7 +29,7 @@ const NOTE = {
 const THEME_COLUMNS = `surah_number AS surah, ayah_from AS "from", ayah_to AS "to",
   theme_th AS th, theme_en AS en, status`;
 
-const etagFor = (version: number) => `"ayah-themes-${version}"`;
+const etagFor = (version: number) => `"ayah-topics-${version}"`;
 
 function matchesIfNoneMatch(header: string | undefined, etag: string) {
   if (!header) return false;
@@ -69,11 +69,11 @@ function badRequest(message: string) {
   return Response.json({ success: false, message }, { status: 400 });
 }
 
-const ayahThemes = new Hono<Env>();
+const ayahTopics = new Hono<Env>();
 
-ayahThemes.use("*", conditional, edgeCache);
+ayahTopics.use("*", conditional, edgeCache);
 
-ayahThemes.get("/", async (c) => {
+ayahTopics.get("/", async (c) => {
   const { results } = await c.env.DB.prepare(
     `SELECT ${THEME_COLUMNS} FROM ayah_themes ORDER BY surah_number, ayah_from`,
   ).all<ThemeRow>();
@@ -88,7 +88,7 @@ ayahThemes.get("/", async (c) => {
 
 // ?ayah=N returns the one theme covering that ayah, or null for the few
 // ayahs QUL leaves without one (2:134, 40:61, 54:45-55, 55:56-78).
-ayahThemes.get("/:surah", async (c) => {
+ayahTopics.get("/:surah", async (c) => {
   const surah = Number(c.req.param("surah"));
   const info = surahs.find((s) => s.id === surah);
   if (!Number.isInteger(surah) || !info) {
@@ -136,4 +136,4 @@ ayahThemes.get("/:surah", async (c) => {
   });
 });
 
-export default ayahThemes;
+export default ayahTopics;

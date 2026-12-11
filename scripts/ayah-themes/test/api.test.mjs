@@ -112,15 +112,15 @@ async function freshApp() {
   imports++;
   return (
     await import(
-      `${pathToFileURL(join(dir, "ayahThemes.mjs")).href}?i=${imports}`
+      `${pathToFileURL(join(dir, "ayahTopics.mjs")).href}?i=${imports}`
     )
   ).default;
 }
 
 before(async () => {
   await build({
-    entryPoints: [join(apiDir, "src/routes/ayahThemes.ts")],
-    outfile: join(dir, "ayahThemes.mjs"),
+    entryPoints: [join(apiDir, "src/routes/ayahTopics.ts")],
+    outfile: join(dir, "ayahTopics.mjs"),
     bundle: true,
     format: "esm",
     platform: "node",
@@ -146,7 +146,7 @@ test("GET / returns every theme with version, source and note", async () => {
   assert.match(body.note.en, /QUL by Tarteel/);
   assert.match(body.note.th, /ai-draft/);
   assert.deepEqual(body.themes, ROWS);
-  assert.equal(res.headers.get("ETag"), `"ayah-themes-${version}"`);
+  assert.equal(res.headers.get("ETag"), `"ayah-topics-${version}"`);
   assert.match(
     res.headers.get("Cache-Control"),
     /^public, max-age=3600, s-maxage=86400, stale-while-revalidate=/,
@@ -188,7 +188,7 @@ test("If-None-Match answers 304 without D1 or the cache, accepting weak, listed 
   assert.equal(counter.queries, queries);
   assert.equal(store.size, entries);
   const stale = await request(app, "/", env, {
-    "If-None-Match": '"ayah-themes-0"',
+    "If-None-Match": '"ayah-topics-0"',
   });
   assert.equal(stale.status, 200);
 });
