@@ -1,3 +1,9 @@
+## [1.33.3](https://github.com/quran-th/quran-api/compare/v1.33.2...v1.33.3) (2026-12-13)
+
+### Bug Fixes
+
+* **ayah-topics:** note says the project team wrote the Thai titles and the ranges come from QUL ([7c33662](https://github.com/quran-th/quran-api/commit/7c336625e886bdbf7d17809597778cf21a66cbb3))
+
 ## [1.33.2](https://github.com/quran-th/quran-api/compare/v1.33.1...v1.33.2) (2026-12-11)
 
 ### Bug Fixes
