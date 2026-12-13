@@ -96,8 +96,8 @@ curl https://api.quran.in.th/ayah-topics/2?ayah=137
     "license": "Not yet confirmed (as stated on the QUL resource page)"
   },
   "note": {
-    "th": "หัวข้อเนื้อหากลุ่มอายะห์ภาษาไทย แปลด้วยระบบแปลอัตโนมัติด้วย AI ...",
-    "en": "Thai ayah-group topic titles, translated automatically by AI ..."
+    "th": "หัวข้อเนื้อหากลุ่มอายะห์ภาษาไทย เรียบเรียงโดยทีมโครงการ ...",
+    "en": "Thai ayah-group topic titles, written by the Open Thai Quran Project team ..."
   },
   "surah": 2,
   "ayah": 137,
@@ -107,14 +107,14 @@ curl https://api.quran.in.th/ayah-topics/2?ayah=137
     "to": 137,
     "th": "ศรัทธาต่อบรรดานบีโดยไม่แบ่งแยก",
     "en": "Order of Allah to believe in all Prophets without discrimination",
-    "status": "ai-draft"
+    "status": "reviewed"
   }
 }
 ```
 
 `/ayah-topics` and `/ayah-topics/:surah` return `themes: [...]` of the same objects instead of `ayah`/`theme`. Invalid numbers get a 400.
 
-**Credit.** The ranges and English titles come from the [Ayah theme](https://qul.tarteel.ai/resources/ayah-theme/ayah-theme) dataset of QUL (Quranic Universal Library) by Tarteel, whose licence QUL lists as "Not yet confirmed". The Thai titles are by the Open Thai Quran Project; while `status` is `ai-draft` they are AI drafts no person has reviewed, and they are not a translation of the Quran or a tafsir.
+**Credit.** The ranges and English titles come from the [Ayah theme](https://qul.tarteel.ai/resources/ayah-theme/ayah-theme) dataset of QUL (Quranic Universal Library) by Tarteel, whose licence QUL lists as "Not yet confirmed". The Thai titles are written by the Open Thai Quran Project team (`status` `reviewed`; `ai-draft` marks a title no person has reviewed yet), and they are not a translation of the Quran or a tafsir.
 
 **Caching.** Responses are cached in each Cloudflare data center (Cache API) under `content_version`, so D1 is read only on a miss. `ETag` is `"ayah-topics-<content_version>"` and a matching `If-None-Match` (weak or strong, a list or `*`) gets a 304 without touching the cache or D1. `Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800`. Any write to `ayah_themes` bumps `content_version` (triggers in migration `0014_ayah_themes.sql`), so new data shows within a minute without a purge.
 
