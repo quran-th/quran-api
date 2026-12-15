@@ -49,7 +49,9 @@ function seeded() {
     display_name TEXT NOT NULL,
     role TEXT DEFAULT 'contributor',
     password_hash TEXT,
-    is_active INTEGER DEFAULT 1
+    is_active INTEGER DEFAULT 1,
+    created_at INTEGER DEFAULT (strftime('%s', 'now')),
+    last_login_at INTEGER
   )`);
   sqlite.exec(`INSERT INTO contributors (id, email, display_name, role, password_hash, is_active) VALUES
     (1, 'admin@test.local', 'Admin', 'admin', 'hash', 1),
@@ -138,5 +140,62 @@ test("GET /contributors/:id returns role and active flag", async () => {
   assert.equal(
     (await internal.request("/contributors/1", {}, env)).status,
     401,
+  );
+});
+
+test("POST /contributors/passwordless rethrows a failure that is not a duplicate email", async () => {
+  const { env } = seeded();
+  const db = env.DB;
+  env.DB = {
+    prepare: (sql) =>
+      sql.includes("INSERT")
+        ? {
+            bind: () => ({
+              first: async () => {
+                throw new Error("D1_ERROR: database is locked");
+              },
+            }),
+          }
+        : db.prepare(sql),
+  };
+  const res = await post(env, { email: "x@test.local", displayName: "X" });
+  assert.equal(res.status, 500);
+});
+
+test("DELETE /contributors/:id/passwordless removes only a fresh, never-used passwordless contributor", async () => {
+  const { env, sqlite } = seeded();
+  const del = (id) =>
+    internal.request(
+      `/contributors/${id}/passwordless`,
+      { method: "DELETE", headers: { "X-Internal-Key": KEY } },
+      env,
+    );
+  const { contributor } = await (
+    await post(env, { email: "orphan@test.local", displayName: "O" })
+  ).json();
+  sqlite.exec(`INSERT INTO contributors (id, email, display_name, password_hash, last_login_at, created_at) VALUES
+    (10, 'used@test.local', 'U', NULL, strftime('%s', 'now'), strftime('%s', 'now')),
+    (11, 'old@test.local', 'Old', NULL, NULL, strftime('%s', 'now') - 7200)`);
+  assert.equal((await del(1)).status, 404);
+  assert.equal((await del(10)).status, 404);
+  assert.equal((await del(11)).status, 404);
+  assert.equal(
+    (
+      await internal.request(
+        `/contributors/${contributor.id}/passwordless`,
+        { method: "DELETE" },
+        env,
+      )
+    ).status,
+    401,
+  );
+  assert.equal((await del(contributor.id)).status, 200);
+  assert.equal(
+    sqlite.prepare("SELECT COUNT(*) AS n FROM contributors WHERE id IN (1, 10, 11)").get().n,
+    3,
+  );
+  assert.equal(
+    sqlite.prepare("SELECT COUNT(*) AS n FROM contributors WHERE id = ?").get(contributor.id).n,
+    0,
   );
 });

@@ -287,9 +287,14 @@ internal.openapi(
       )
         .bind(email, body.displayName)
         .first<{ id: number; email: string }>();
-    } catch {
-      // Lost a race on the unique email index.
-      return c.json(duplicate, 409);
+    } catch (e) {
+      // Lost a race on the unique email index; anything else is a real failure.
+      if (
+        String((e as Error)?.message ?? e).includes("UNIQUE constraint failed")
+      ) {
+        return c.json(duplicate, 409);
+      }
+      throw e;
     }
     if (!created) throw new Error("Contributor insert returned no row");
 
@@ -373,6 +378,57 @@ internal.openapi(
       },
       200,
     );
+  },
+);
+
+// contribute creates a passwordless contributor before it writes its own reviewer and link rows; if those writes fail it
+// takes the contributor back here. Only an account that never had a password and never signed in, made in the last
+// hour, can go, so this cannot remove a real account.
+internal.openapi(
+  createRoute({
+    method: "delete",
+    path: "/contributors/{id}/passwordless",
+    tags: ["Internal"],
+    hide: true,
+    summary:
+      "Remove a just-made passwordless contributor that was never used (service-to-service, X-Internal-Key)",
+    request: { params: InternalContributorParamsSchema },
+    responses: {
+      200: {
+        content: {
+          "application/json": {
+            schema: z.object({ success: z.literal(true) }),
+          },
+        },
+        description: "Removed",
+      },
+      401: {
+        content: { "application/json": { schema: ErrorSchema } },
+        description: "Missing or invalid internal key",
+      },
+      404: {
+        content: { "application/json": { schema: ErrorSchema } },
+        description: "No unused passwordless contributor with this id",
+      },
+    },
+  }),
+  async (c) => {
+    const { id } = c.req.valid("param");
+    const removed = await c.env.DB.prepare(
+      `DELETE FROM contributors
+       WHERE id = ? AND password_hash IS NULL AND last_login_at IS NULL
+         AND created_at >= strftime('%s', 'now') - 3600
+       RETURNING id`,
+    )
+      .bind(id)
+      .first<{ id: number }>();
+    if (!removed) {
+      return c.json(
+        { success: false as const, message: "Contributor not found" },
+        404,
+      );
+    }
+    return c.json({ success: true as const }, 200);
   },
 );
 
