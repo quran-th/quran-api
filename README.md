@@ -146,6 +146,18 @@ npm run deploy
 - PBKDF2 password hashing (via Web Crypto API)
 - Routes protected by `requireAuth` / `requireAdmin` middleware
 
+### Internal endpoints for contribute
+
+`/internal/*` is service-to-service only (header `X-Internal-Key: INTERNAL_KEY`, no CORS, hidden from `/doc`). Besides
+creating a password account and setting a password, contribute uses two endpoints for its Google/LINE sign-in:
+
+| Method | Path                                                           |                                                                                                                                                                                                                                                       |
+| ------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/internal/contributors/passwordless` `{ email, displayName }` | Creates an active contributor with no password hash. Returns `{ contributor: { id, email } }`, no token. 409 `Email already exists` (same as the password join). `/auth/login` refuses the account until contribute's password reset sets a password. |
+| GET    | `/internal/contributors/:id`                                   | `{ contributor: { id, role, isActive } }`, 404 when unknown. contribute signs its own Google/LINE tokens (never with `JWT_SECRET`), so it reads the role here.                                                                                        |
+
+Tests: `npm run test:internal`.
+
 ## CORS
 
 Configured to allow requests from:
