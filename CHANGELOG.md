@@ -1,3 +1,13 @@
+# [1.34.0](https://github.com/quran-th/quran-api/compare/v1.33.3...v1.34.0) (2026-12-15)
+
+### Bug Fixes
+
+* **internal:** 409 only for a duplicate email, passwordless login looks like a wrong password, take back an unused passwordless contributor ([fc55666](https://github.com/quran-th/quran-api/commit/fc55666c9c102f1dc3e80cf78a0d3206b8c10302))
+
+### Features
+
+* **internal:** passwordless contributor and role lookup for contribute's Google/LINE sign-in ([58be6a2](https://github.com/quran-th/quran-api/commit/58be6a2906552941f2ac6371962f794c9b51f00a))
+
 ## [1.33.3](https://github.com/quran-th/quran-api/compare/v1.33.2...v1.33.3) (2026-12-13)
 
 ### Bug Fixes
