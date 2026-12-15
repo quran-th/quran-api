@@ -72,13 +72,11 @@ auth.openapi(
       );
     }
 
+    // An account made through Google/LINE has no password; answering like a wrong password keeps it from showing.
     if (!contributor.passwordHash) {
       return c.json(
-        {
-          success: false as const,
-          message: "Password login not available for this account",
-        },
-        400,
+        { success: false as const, message: "Invalid credentials" },
+        401,
       );
     }
 

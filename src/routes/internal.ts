@@ -214,6 +214,224 @@ internal.openapi(
   },
 );
 
+const InternalPasswordlessBodySchema = z
+  .object({
+    email: z.string().email(),
+    displayName: z.string().trim().min(1),
+  })
+  .openapi("InternalPasswordlessBody");
+
+const InternalCreatedContributorSchema = z
+  .object({
+    success: z.literal(true),
+    contributor: z.object({ id: z.number().int(), email: z.string() }),
+  })
+  .openapi("InternalCreatedContributor");
+
+// For a contribute reviewer who joins with Google or LINE: no password and no token. The NULL hash makes
+// /auth/login refuse them until a contribute password reset sets one.
+internal.openapi(
+  createRoute({
+    method: "post",
+    path: "/contributors/passwordless",
+    tags: ["Internal"],
+    hide: true,
+    summary:
+      "Create a contributor without a password (service-to-service, X-Internal-Key)",
+    request: {
+      body: {
+        content: {
+          "application/json": { schema: InternalPasswordlessBodySchema },
+        },
+        required: true,
+      },
+    },
+    responses: {
+      201: {
+        content: {
+          "application/json": { schema: InternalCreatedContributorSchema },
+        },
+        description: "Contributor created",
+      },
+      401: {
+        content: { "application/json": { schema: ErrorSchema } },
+        description: "Missing or invalid internal key",
+      },
+      409: {
+        content: { "application/json": { schema: ErrorSchema } },
+        description: "Email already exists",
+      },
+    },
+  }),
+  async (c) => {
+    const body = c.req.valid("json");
+    const email = body.email.trim().toLowerCase();
+    const duplicate = {
+      success: false as const,
+      message: "Email already exists",
+    };
+
+    const existing = await c.env.DB.prepare(
+      "SELECT id FROM contributors WHERE email = ? LIMIT 1",
+    )
+      .bind(email)
+      .first<{ id: number }>();
+    if (existing) return c.json(duplicate, 409);
+
+    let created: { id: number; email: string } | null;
+    try {
+      created = await c.env.DB.prepare(
+        `INSERT INTO contributors (email, display_name, role, password_hash, is_active)
+         VALUES (?, ?, 'contributor', NULL, 1)
+         RETURNING id, email`,
+      )
+        .bind(email, body.displayName)
+        .first<{ id: number; email: string }>();
+    } catch (e) {
+      // Lost a race on the unique email index; anything else is a real failure.
+      if (
+        String((e as Error)?.message ?? e).includes("UNIQUE constraint failed")
+      ) {
+        return c.json(duplicate, 409);
+      }
+      throw e;
+    }
+    if (!created) throw new Error("Contributor insert returned no row");
+
+    return c.json(
+      {
+        success: true as const,
+        contributor: { id: created.id, email: created.email },
+      },
+      201,
+    );
+  },
+);
+
+const InternalContributorParamsSchema = z.object({
+  id: z.coerce.number().int().positive(),
+});
+
+const InternalContributorStateSchema = z
+  .object({
+    success: z.literal(true),
+    contributor: z.object({
+      id: z.number().int(),
+      role: z.enum(["contributor", "admin"]),
+      isActive: z.boolean(),
+    }),
+  })
+  .openapi("InternalContributorState");
+
+// contribute's Google/LINE sign-in signs its own tokens, so it reads the role and active flag here instead of from a
+// quran-api token.
+internal.openapi(
+  createRoute({
+    method: "get",
+    path: "/contributors/{id}",
+    tags: ["Internal"],
+    hide: true,
+    summary:
+      "A contributor's role and active flag (service-to-service, X-Internal-Key)",
+    request: { params: InternalContributorParamsSchema },
+    responses: {
+      200: {
+        content: {
+          "application/json": { schema: InternalContributorStateSchema },
+        },
+        description: "Contributor state",
+      },
+      401: {
+        content: { "application/json": { schema: ErrorSchema } },
+        description: "Missing or invalid internal key",
+      },
+      404: {
+        content: { "application/json": { schema: ErrorSchema } },
+        description: "Contributor not found",
+      },
+    },
+  }),
+  async (c) => {
+    const { id } = c.req.valid("param");
+    const row = await c.env.DB.prepare(
+      "SELECT id, role, is_active FROM contributors WHERE id = ?",
+    )
+      .bind(id)
+      .first<{ id: number; role: string | null; is_active: number | null }>();
+    if (!row) {
+      return c.json(
+        { success: false as const, message: "Contributor not found" },
+        404,
+      );
+    }
+    return c.json(
+      {
+        success: true as const,
+        contributor: {
+          id: row.id,
+          role:
+            row.role === "admin"
+              ? ("admin" as const)
+              : ("contributor" as const),
+          isActive: row.is_active === 1,
+        },
+      },
+      200,
+    );
+  },
+);
+
+// contribute creates a passwordless contributor before it writes its own reviewer and link rows; if those writes fail it
+// takes the contributor back here. Only an account that never had a password and never signed in, made in the last
+// hour, can go, so this cannot remove a real account.
+internal.openapi(
+  createRoute({
+    method: "delete",
+    path: "/contributors/{id}/passwordless",
+    tags: ["Internal"],
+    hide: true,
+    summary:
+      "Remove a just-made passwordless contributor that was never used (service-to-service, X-Internal-Key)",
+    request: { params: InternalContributorParamsSchema },
+    responses: {
+      200: {
+        content: {
+          "application/json": {
+            schema: z.object({ success: z.literal(true) }),
+          },
+        },
+        description: "Removed",
+      },
+      401: {
+        content: { "application/json": { schema: ErrorSchema } },
+        description: "Missing or invalid internal key",
+      },
+      404: {
+        content: { "application/json": { schema: ErrorSchema } },
+        description: "No unused passwordless contributor with this id",
+      },
+    },
+  }),
+  async (c) => {
+    const { id } = c.req.valid("param");
+    const removed = await c.env.DB.prepare(
+      `DELETE FROM contributors
+       WHERE id = ? AND password_hash IS NULL AND last_login_at IS NULL
+         AND created_at >= strftime('%s', 'now') - 3600
+       RETURNING id`,
+    )
+      .bind(id)
+      .first<{ id: number }>();
+    if (!removed) {
+      return c.json(
+        { success: false as const, message: "Contributor not found" },
+        404,
+      );
+    }
+    return c.json({ success: true as const }, 200);
+  },
+);
+
 const ChangelogSummarySchema = z
   .object({
     success: z.literal(true),
