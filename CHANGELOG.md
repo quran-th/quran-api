@@ -1,3 +1,9 @@
+# [1.35.0](https://github.com/quran-th/quran-api/compare/v1.34.1...v1.35.0) (2026-12-28)
+
+### Features
+
+* add contents links, list punctuation and put short sections first in release notes ([#23](https://github.com/quran-th/quran-api/issues/23)) ([92611b6](https://github.com/quran-th/quran-api/commit/92611b622dfb0a0b011e5277469a7e938fea2df6)), references [#22](https://github.com/quran-th/quran-api/issues/22)
+
 ## [1.34.1](https://github.com/quran-th/quran-api/compare/v1.34.0...v1.34.1) (2026-12-28)
 
 ### Bug Fixes
