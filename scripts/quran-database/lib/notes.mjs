@@ -42,6 +42,9 @@ const CONTEXT_WORDS = 3;
 const SHORT_ROW_WORDS = 12;
 const MAX_LCS_CELLS = 25_000_000;
 const JOIN_GAP_WORDS = 2;
+// Brackets or dashes around a phrase change as a pair.
+const PUNCTUATION_JOIN_GAP_WORDS = 8;
+const NOTES_URL = "https://github.com/quran-th/quran-database/blob/main/releases";
 
 let segmenter;
 /** Word tokens via ICU's Thai segmenter; `(*n*)` markers are atomic; whitespace/punctuation are their own tokens. */
@@ -207,32 +210,34 @@ export function classifyHunk(oldTokens, newTokens) {
 const WORDING = new Set(["wordChanged", "wordsAdded", "wordsRemoved"]);
 
 /**
- * Joins wording hunks that only a word or two of unchanged text separates: readers see
- * มีมากกว่า|สองคน -> ตั้งแต่|สองคน|ขึ้นไป as one edit. Spelling, punctuation and marker hunks stay
- * separate so each is still listed as its own fix.
+ * Classifies hunks and joins the ones readers see as one edit: wording hunks that only a word or two
+ * of unchanged text separates (มีมากกว่า|สองคน -> ตั้งแต่|สองคน|ขึ้นไป), and punctuation hunks around
+ * one phrase (-ก ข- -> (ก ข)). Spelling and marker hunks stay separate.
  */
 export function joinNearbyHunks(hunks, oldTokens, newTokens) {
   const joined = [];
-  const isWording = (hunk) =>
-    WORDING.has(
-      classifyHunk(
-        oldTokens.slice(hunk.oldStart, hunk.oldEnd),
-        newTokens.slice(hunk.newStart, hunk.newEnd),
-      ),
+  const classify = (hunk) =>
+    classifyHunk(
+      oldTokens.slice(hunk.oldStart, hunk.oldEnd),
+      newTokens.slice(hunk.newStart, hunk.newEnd),
     );
   for (const hunk of hunks) {
+    const cls = classify(hunk);
     const last = joined.at(-1);
     const gap = last ? oldTokens.slice(last.oldEnd, hunk.oldStart) : [];
+    const gapWords = gap.filter((token) => token.kind === "word").length;
+    const wording = last && WORDING.has(last.class) && WORDING.has(cls);
+    const punctuation =
+      last && last.class === "punctuation" && cls === "punctuation";
     if (
-      last &&
       gap.every((token) => token.kind !== "marker") &&
-      gap.filter((token) => token.kind === "word").length <= JOIN_GAP_WORDS &&
-      isWording(last) &&
-      isWording(hunk)
+      ((wording && gapWords <= JOIN_GAP_WORDS) ||
+        (punctuation && gapWords <= PUNCTUATION_JOIN_GAP_WORDS))
     ) {
       last.oldEnd = hunk.oldEnd;
       last.newEnd = hunk.newEnd;
-    } else joined.push({ ...hunk });
+      if (wording) last.class = classify(last);
+    } else joined.push({ ...hunk, class: cls });
   }
   return joined;
 }
@@ -254,8 +259,11 @@ const joinTokens = (tokens, from, to) =>
     .map((token) => token.text)
     .join("");
 
-/** The changed tokens in bold with ~3 words of context each side, or the whole row when it is short. */
-export function excerpt(tokens, start, end, full = false) {
+/**
+ * The changed tokens in bold with ~3 words of context each side, or the whole row when it is short.
+ * Pass `mark` false for punctuation: Markdown does not close ** between a bracket and a letter.
+ */
+export function excerpt(tokens, start, end, full = false, mark = true) {
   let from = 0;
   let to = tokens.length;
   if (!full) {
@@ -266,9 +274,10 @@ export function excerpt(tokens, start, end, full = false) {
     for (let count = 0; to < tokens.length && count < CONTEXT_WORDS; )
       if (tokens[to++].kind !== "punct") count++;
   }
+  const changed = display(joinTokens(tokens, start, end));
   const text =
     display(joinTokens(tokens, from, start)) +
-    bold(display(joinTokens(tokens, start, end))) +
+    (mark ? bold(changed) : changed) +
     display(joinTokens(tokens, end, to));
   return `${from > 0 ? "…" : ""}${text.trim()}${to < tokens.length ? "…" : ""}`;
 }
@@ -320,14 +329,15 @@ export function analyzeChange(change) {
   const hunks = joinNearbyHunks(changed, oldTokens, newTokens).map((hunk) => {
     const before = oldTokens.slice(hunk.oldStart, hunk.oldEnd);
     const after = newTokens.slice(hunk.newStart, hunk.newEnd);
-    const cls = classifyHunk(before, after);
+    const cls = hunk.class;
+    const mark = cls !== "punctuation";
     return {
       class: cls,
       pair: cls === "spelling" ? changedWordPair(before, after) : null,
       old: joinTokens(oldTokens, hunk.oldStart, hunk.oldEnd),
       new: joinTokens(newTokens, hunk.newStart, hunk.newEnd),
-      oldExcerpt: excerpt(oldTokens, hunk.oldStart, hunk.oldEnd, full),
-      newExcerpt: excerpt(newTokens, hunk.newStart, hunk.newEnd, full),
+      oldExcerpt: excerpt(oldTokens, hunk.oldStart, hunk.oldEnd, full, mark),
+      newExcerpt: excerpt(newTokens, hunk.newStart, hunk.newEnd, full, mark),
     };
   });
   return { ...base, rowClass: null, hunks };
@@ -439,8 +449,12 @@ function annotation(analysis) {
   return parts.length ? ` — ${parts.join("; ")}` : "";
 }
 
+const anchor = (id) => `<a id="${id}"></a>`;
+const TAGGED_ID = "tagged-decisions";
+const TAGGED_TITLE = "การตัดสินใจที่ระบุไว้ (Tagged decisions)";
+
 function renderSource({ sourceId, diff, analyses }) {
-  const lines = [`## ${diff.slug} (source ${sourceId})`, ""];
+  const lines = [anchor(diff.slug), "", `## ${diff.slug} (source ${sourceId})`, ""];
   if (diff.initial)
     return [
       ...lines,
@@ -487,6 +501,20 @@ function renderSource({ sourceId, diff, analyses }) {
     }
   }
   if (spelling === 0) lines.push("ไม่มี (none)");
+  lines.push("", "### วรรคตอน (Punctuation)", "");
+  let punctuation = 0;
+  for (const analysis of analyses) {
+    for (const hunk of analysis.hunks) {
+      if (hunk.class !== "punctuation") continue;
+      punctuation++;
+      lines.push(
+        `- **${analysis.ref}**${annotation(analysis)}`,
+        `  - เดิม (old): ${hunk.oldExcerpt || "—"}`,
+        `  - ใหม่ (new): ${hunk.newExcerpt || "—"}`,
+      );
+    }
+  }
+  if (punctuation === 0) lines.push("ไม่มี (none)");
   lines.push("");
   return lines;
 }
@@ -498,7 +526,7 @@ const RESOLUTION_LABELS = {
 };
 
 function renderTagGroups(tagGroups) {
-  const lines = ["## การตัดสินใจที่ระบุไว้ (Tagged decisions)", ""];
+  const lines = [anchor(TAGGED_ID), "", `## ${TAGGED_TITLE}`, ""];
   for (const tag of tagGroups) {
     lines.push(`### ${display(tag.name)}`, "");
     if (tag.description) lines.push(display(tag.description), "");
@@ -517,11 +545,30 @@ function renderTagGroups(tagGroups) {
   return lines;
 }
 
-/** releases/<version>.md; `runtime` is process.versions, recorded because token boundaries depend on ICU. */
+// Absolute links: the same text is the GitHub release body, where headings have no link targets.
+function renderContents(version, entries, tagGroups) {
+  const link = (title, id) => `[${title}](${NOTES_URL}/${version}.md#${id})`;
+  const lines = ["**สารบัญ (Contents)**", ""];
+  if (tagGroups.length) {
+    const items = tagGroups.reduce((sum, tag) => sum + tag.items.length, 0);
+    lines.push(`- ${link(TAGGED_TITLE, TAGGED_ID)}: ${items} รายการ`);
+  }
+  for (const { sourceId, diff } of entries)
+    lines.push(
+      `- ${link(`${diff.slug} (source ${sourceId})`, diff.slug)}: ${diff.refs.length} อายะฮฺ`,
+    );
+  return [...lines, ""];
+}
+
+/** releases/<version>.md; tagged decisions and the shortest source come first so the long list hides nothing. `runtime` is process.versions, recorded because token boundaries depend on ICU. */
 export function renderReleaseNotes(version, entries, runtime, tagGroups = []) {
   const lines = [`# ${version}`, ""];
-  for (const entry of entries) lines.push(...renderSource(entry));
+  const ordered = [...entries].sort(
+    (a, b) => a.diff.changes.length - b.diff.changes.length,
+  );
+  lines.push(...renderContents(version, ordered, tagGroups));
   if (tagGroups.length) lines.push(...renderTagGroups(tagGroups));
+  for (const entry of ordered) lines.push(...renderSource(entry));
   lines.push(
     "---",
     "",

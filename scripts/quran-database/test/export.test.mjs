@@ -176,7 +176,7 @@ test("exports write one canonical CSV per surah + meta per source and are byte-i
   );
   assert.match(
     read(first, "releases/2026.11.14.md"),
-    /^# 2026\.11\.14\n\n## king-fahd \(source 3\)\n\nเผยแพร่ครั้งแรก ไม่มีการเปลี่ยนแปลง \(initial release, no changes\)\n/,
+    /^# 2026\.11\.14\n\n\*\*สารบัญ \(Contents\)\*\*\n[\s\S]*\n## king-fahd \(source 3\)\n\nเผยแพร่ครั้งแรก ไม่มีการเปลี่ยนแปลง \(initial release, no changes\)\n/,
   );
 });
 
@@ -407,7 +407,11 @@ test("a release pair: notes declare every change beyond spelling verse by verse,
     ],
   );
   const notes = read(root, "releases/2026.11.14.md");
-  const kingFahd = notes.split("## al-mukhtasar")[0];
+  assert.ok(
+    notes.indexOf("## al-mukhtasar") < notes.indexOf("## king-fahd"),
+    "the source with fewer changes comes first",
+  );
+  const kingFahd = notes.split("## king-fahd")[1];
   const declared = kingFahd
     .split("### การแก้ไขที่ไม่ใช่คำสะกด (Changes beyond spelling)")[1]
     .split("### แก้คำสะกด")[0];

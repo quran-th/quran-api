@@ -314,7 +314,7 @@ test("renderReleaseNotes without tagGroups has no tagged decisions section", () 
   assert.doesNotMatch(plain, /Tagged decisions/);
 });
 
-test("renderReleaseNotes lists tagged decisions before the footer", () => {
+test("renderReleaseNotes lists tagged decisions before the sources", () => {
   const notes = renderReleaseNotes(
     "2026.11.14",
     [{ sourceId: 3, diff: diffSource("king-fahd", null, []), analyses: [] }],
@@ -323,7 +323,7 @@ test("renderReleaseNotes lists tagged decisions before the footer", () => {
   );
   const section = notes.slice(
     notes.indexOf("## การตัดสินใจที่ระบุไว้"),
-    notes.indexOf("\n---\n"),
+    notes.indexOf('\n<a id="king-fahd">'),
   );
   assert.equal(
     section,
@@ -375,4 +375,64 @@ test("nearby spelling fixes, marker changes and distant wording changes stay sep
     classes("แมว หนึ่ง สอง สาม สี่ ปลา", "หมา หนึ่ง สอง สาม สี่ ข้าว"),
     ["wordChanged", "wordChanged"],
   );
+});
+
+test("punctuation around one phrase is one edit, listed without bold", () => {
+  const row = { surah: "21", ayah: "29", footnote: "" };
+  const diff = diffSource(
+    "al-mukhtasar",
+    [{ ...row, text: "ผู้ใดในหมู่มลาอิกะฮฺ - เป็นเรื่องของการสมมุติ- ได้กล่าวว่า" }],
+    [{ ...row, text: "ผู้ใดในหมู่มลาอิกะฮฺ (เป็นเรื่องของการสมมุติ) ได้กล่าวว่า" }],
+  );
+  const analyses = diff.changes.map(analyzeChange);
+  assert.deepEqual(
+    analyses[0].hunks.map((hunk) => hunk.class),
+    ["punctuation"],
+  );
+  const notes = renderReleaseNotes(
+    "2026.11.14",
+    [{ sourceId: 4, diff, analyses }],
+    runtime,
+  );
+  assert.match(
+    notes,
+    /### วรรคตอน \(Punctuation\)\n\n- \*\*21:29\*\*\n  - เดิม \(old\): .*- เป็นเรื่องของการสมมุติ- .*\n  - ใหม่ \(new\): .*\(เป็นเรื่องของการสมมุติ\) /,
+  );
+});
+
+test("the notes open with links to each section, tagged decisions first and the longest source last", () => {
+  const source = (slug, ayahs) => {
+    const rows = (text) =>
+      ayahs.map((ayah) => ({ surah: "1", ayah, footnote: "", text }));
+    const diff = diffSource(slug, rows("เมตตา"), rows("กรุณา"));
+    return { diff, analyses: diff.changes.map(analyzeChange) };
+  };
+  const notes = renderReleaseNotes(
+    "2026.11.14",
+    [
+      { sourceId: 3, ...source("king-fahd", ["1", "2"]) },
+      { sourceId: 4, ...source("al-mukhtasar", ["1"]) },
+    ],
+    runtime,
+    tagGroups,
+  );
+  const url =
+    "https://github.com/quran-th/quran-database/blob/main/releases/2026.11.14.md";
+  assert.ok(
+    notes.startsWith(
+      [
+        "# 2026.11.14",
+        "",
+        "**สารบัญ (Contents)**",
+        "",
+        `- [การตัดสินใจที่ระบุไว้ (Tagged decisions)](${url}#tagged-decisions): 3 รายการ`,
+        `- [al-mukhtasar (source 4)](${url}#al-mukhtasar): 1 อายะฮฺ`,
+        `- [king-fahd (source 3)](${url}#king-fahd): 2 อายะฮฺ`,
+        "",
+        '<a id="tagged-decisions"></a>',
+      ].join("\n"),
+    ),
+  );
+  const ids = [...notes.matchAll(/<a id="([^"]+)">/g)].map((match) => match[1]);
+  assert.deepEqual(ids, ["tagged-decisions", "al-mukhtasar", "king-fahd"]);
 });

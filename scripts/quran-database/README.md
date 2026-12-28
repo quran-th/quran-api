@@ -178,7 +178,8 @@ that is not a plain spelling fix is declared there verse by verse.
    digit counts as a word (so `ๆ` and `ฯ` are words).
 2. Old and new tokens are diffed with an LCS; each run of changed tokens is a **hunk**.
    Wording hunks (words changed, added or removed) with at most two unchanged words and no marker
-   between them are joined, so one edit is listed once.
+   between them are joined, so one edit is listed once. Punctuation hunks around one phrase
+   (at most eight words) are joined too.
 3. Each hunk gets one class:
 
 | Class          | Label               | When                                                                                                 |
@@ -206,7 +207,9 @@ The notes give, per source, a table of hunks and affected verses per class; the 
 **การแก้ไขที่ไม่ใช่คำสะกด (Changes beyond spelling)** with every declared hunk (reference such as
 `2:197` or `2:197 เชิงอรรถ 1`, class, and `เดิม (old)` / `ใหม่ (new)` excerpts with the changed
 words in bold and about 3 words of context); and **แก้คำสะกด (Spelling fixes)** with one
-`ref: old -> new` line per spelling hunk. The last line records `process.versions.node` and
+`ref: old -> new` line per spelling hunk; and **วรรคตอน (Punctuation)** with every punctuation
+hunk. The notes open with links to each section; tagged decisions come first, then the sources from
+fewest to most changes. The last line records `process.versions.node` and
 `process.versions.icu`: word boundaries depend on ICU, so notes are generated once per release and
 committed. Re-running on the same machine reproduces them byte for byte.
 
