@@ -177,6 +177,8 @@ that is not a plain spelling fix is declared there verse by verse.
    are their own tokens, a `(*n*)` marker is one token, and a segment holding any letter, mark or
    digit counts as a word (so `ๆ` and `ฯ` are words).
 2. Old and new tokens are diffed with an LCS; each run of changed tokens is a **hunk**.
+   Wording hunks (words changed, added or removed) with at most two unchanged words and no marker
+   between them are joined, so one edit is listed once.
 3. Each hunk gets one class:
 
 | Class          | Label               | When                                                                                                 |
