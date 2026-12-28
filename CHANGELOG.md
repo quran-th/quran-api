@@ -1,3 +1,9 @@
+## [1.35.1](https://github.com/quran-th/quran-api/compare/v1.35.0...v1.35.1) (2026-12-28)
+
+### Bug Fixes
+
+* **translation-audio:** keep the aside in 21:29 apart with a pause ([#24](https://github.com/quran-th/quran-api/issues/24)) ([044dd49](https://github.com/quran-th/quran-api/commit/044dd490a227c4fe65af7bc33750131e8144787a))
+
 # [1.35.0](https://github.com/quran-th/quran-api/compare/v1.34.1...v1.35.0) (2026-12-28)
 
 ### Features
