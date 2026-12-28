@@ -1,3 +1,9 @@
+## [1.34.1](https://github.com/quran-th/quran-api/compare/v1.34.0...v1.34.1) (2026-12-28)
+
+### Bug Fixes
+
+* list wording changes a word or two apart as one edit in release notes ([#22](https://github.com/quran-th/quran-api/issues/22)) ([23c50ef](https://github.com/quran-th/quran-api/commit/23c50efcdc90f515d7694cadc60e64921d7a9a97))
+
 # [1.34.0](https://github.com/quran-th/quran-api/compare/v1.33.3...v1.34.0) (2026-12-15)
 
 ### Bug Fixes
