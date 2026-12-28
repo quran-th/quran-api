@@ -347,3 +347,32 @@ test("renderReleaseNotes lists tagged decisions before the footer", () => {
     ].join("\n"),
   );
 });
+
+test("wording changes a word or two apart are one edit", () => {
+  const [hunk, ...rest] = analyzeChange(
+    change(
+      "หากพี่น้องร่วมบิดาอย่างเดียวมีมากกว่าสองคน พวกนางจะได้รับสองในสามของมรดก",
+      "หากพี่น้องร่วมบิดาอย่างเดียวตั้งแต่สองคนขึ้นไป พวกนางจะได้รับสองในสามของมรดก",
+    ),
+  ).hunks;
+  assert.deepEqual(rest, []);
+  assert.deepEqual(
+    [hunk.class, hunk.old, hunk.new],
+    ["wordChanged", "มีมากกว่าสองคน", "ตั้งแต่สองคนขึ้นไป"],
+  );
+});
+
+test("nearby spelling fixes, marker changes and distant wording changes stay separate", () => {
+  assert.deepEqual(classes("ด้วยโช่ตรวน ด้วยโช่ตรวน", "ด้วยโซ่ตรวน ด้วยโซ่ตรวน"), [
+    "spelling",
+    "spelling",
+  ]);
+  assert.deepEqual(classes("แมวกิน(*1*) ปลา", "หมากิน(*1*) ข้าว"), [
+    "wordChanged",
+    "wordChanged",
+  ]);
+  assert.deepEqual(
+    classes("แมว หนึ่ง สอง สาม สี่ ปลา", "หมา หนึ่ง สอง สาม สี่ ข้าว"),
+    ["wordChanged", "wordChanged"],
+  );
+});

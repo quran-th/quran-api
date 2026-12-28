@@ -418,11 +418,7 @@ test("a release pair: notes declare every change beyond spelling verse by verse,
   );
   assert.match(
     declared,
-    /- \*\*108:2 เชิงอรรถ 1\*\* — เปลี่ยนคำ \(word changed\)\n  - เดิม \(old\): …นั้นด้วยความ\*\*โปรดปราน\*\*อันมากมาย…\n  - ใหม่ \(new\): …นั้นด้วยความ\*\*เมตตา\*\*อัน/,
-  );
-  assert.match(
-    declared,
-    /  - เดิม \(old\): …ความโปรดปรานอัน\*\*มากมาย\*\*ที่อัลลอฮฺทรง…\n  - ใหม่ \(new\): …ความเมตตาอัน\*\*ใหญ่หลวง\*\*ที่อัลลอฮฺทรง…\n/,
+    /- \*\*108:2 เชิงอรรถ 1\*\* — เปลี่ยนคำ \(word changed\)\n  - เดิม \(old\): …นั้นด้วยความ\*\*โปรดปรานอันมากมาย\*\*ที่อัลลอฮฺทรง…\n  - ใหม่ \(new\): …นั้นด้วยความ\*\*เมตตาอันใหญ่หลวง\*\*ที่อัลลอฮฺทรง…\n/,
   );
   assert.doesNotMatch(declared, /112:4/);
   assert.match(spelling, /^\n\n- 112:4: เหมีอน -> เหมือน\n/);
@@ -434,7 +430,7 @@ test("a release pair: notes declare every change beyond spelling verse by verse,
   const changelog = read(root, "CHANGELOG.md");
   assert.match(
     changelog,
-    /^# Changelog\n\n## 2026\.11\.14\n\nRelease notes: \[releases\/2026\.11\.14\.md\]\(releases\/2026\.11\.14\.md\)\n\n### king-fahd \(source 3\)\n\n3 verses changed, 1 footnote changed\n\nแก้คำสะกด \(spelling\): 1, เปลี่ยนคำ \(word changed\): 3\n\n1:1, 108:2, 112:4\n\n### al-mukhtasar \(source 4\)\n\n1 verse changed, 0 footnotes changed\n\nเพิ่มคำ \(words added\): 1\n\n112:4\n\n## 2026\.11\.01\n/,
+    /^# Changelog\n\n## 2026\.11\.14\n\nRelease notes: \[releases\/2026\.11\.14\.md\]\(releases\/2026\.11\.14\.md\)\n\n### king-fahd \(source 3\)\n\n3 verses changed, 1 footnote changed\n\nแก้คำสะกด \(spelling\): 1, เปลี่ยนคำ \(word changed\): 2\n\n1:1, 108:2, 112:4\n\n### al-mukhtasar \(source 4\)\n\n1 verse changed, 0 footnotes changed\n\nเพิ่มคำ \(words added\): 1\n\n112:4\n\n## 2026\.11\.01\n/,
   );
   assert.ok(existsSync(join(root, "releases/2026.11.01.md")));
   const changeRows = read(root, "changes/2026.11.14.csv").trim().split("\n");

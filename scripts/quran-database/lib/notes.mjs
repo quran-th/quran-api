@@ -41,6 +41,7 @@ const WORDISH = /[\p{L}\p{M}\p{N}]/u;
 const CONTEXT_WORDS = 3;
 const SHORT_ROW_WORDS = 12;
 const MAX_LCS_CELLS = 25_000_000;
+const JOIN_GAP_WORDS = 2;
 
 let segmenter;
 /** Word tokens via ICU's Thai segmenter; `(*n*)` markers are atomic; whitespace/punctuation are their own tokens. */
@@ -203,6 +204,39 @@ export function classifyHunk(oldTokens, newTokens) {
   return pair && isSpellingPair(...pair) ? "spelling" : "wordChanged";
 }
 
+const WORDING = new Set(["wordChanged", "wordsAdded", "wordsRemoved"]);
+
+/**
+ * Joins wording hunks that only a word or two of unchanged text separates: readers see
+ * มีมากกว่า|สองคน -> ตั้งแต่|สองคน|ขึ้นไป as one edit. Spelling, punctuation and marker hunks stay
+ * separate so each is still listed as its own fix.
+ */
+export function joinNearbyHunks(hunks, oldTokens, newTokens) {
+  const joined = [];
+  const isWording = (hunk) =>
+    WORDING.has(
+      classifyHunk(
+        oldTokens.slice(hunk.oldStart, hunk.oldEnd),
+        newTokens.slice(hunk.newStart, hunk.newEnd),
+      ),
+    );
+  for (const hunk of hunks) {
+    const last = joined.at(-1);
+    const gap = last ? oldTokens.slice(last.oldEnd, hunk.oldStart) : [];
+    if (
+      last &&
+      gap.every((token) => token.kind !== "marker") &&
+      gap.filter((token) => token.kind === "word").length <= JOIN_GAP_WORDS &&
+      isWording(last) &&
+      isWording(hunk)
+    ) {
+      last.oldEnd = hunk.oldEnd;
+      last.newEnd = hunk.newEnd;
+    } else joined.push({ ...hunk });
+  }
+  return joined;
+}
+
 const display = (text) =>
   text
     .replace(/\r\n|\r|\n/g, " ⏎ ")
@@ -283,7 +317,7 @@ export function analyzeChange(change) {
     tokens.filter((token) => token.kind !== "punct").length;
   const full =
     Math.max(wordCount(oldTokens), wordCount(newTokens)) <= SHORT_ROW_WORDS;
-  const hunks = changed.map((hunk) => {
+  const hunks = joinNearbyHunks(changed, oldTokens, newTokens).map((hunk) => {
     const before = oldTokens.slice(hunk.oldStart, hunk.oldEnd);
     const after = newTokens.slice(hunk.newStart, hunk.newEnd);
     const cls = classifyHunk(before, after);
