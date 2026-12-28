@@ -15,6 +15,8 @@ const QUOTES = /["\u201C\u201D'\u2018\u2019\u2022]/g
 // Words the Thai spelling makes the voice mispronounce: [written, spoken]. Matched as substrings,
 // since Thai has no spaces between words. Applied after the Arabic-script removal.
 export const PRONUNCIATIONS = [
+  // 21:29: the bracket is an aside, not part of the sentence, so it keeps a pause on each side
+  ['มลาอิกะฮฺเป็นเรื่องของการสมมุติ', 'มลาอิกะฮฺ, เป็นเรื่องของการสมมุติ, '],
   ['ญะฮันนัม', ' Jahannam '],
   ['กัมปนาท', 'กำปะนาด'],
   ['สุญูด', 'สุหยูด'],
