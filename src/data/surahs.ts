@@ -544,7 +544,7 @@ export const surahs = [
     name_simple: "As-Saff",
     name_arabic: "الصف",
     name_thai: "อัศ-ศ็อฟ",
-    name_meaning_thai: "แถวแนว",
+    name_meaning_thai: "แถวเรียงที่มั่นคง",
     verses_count: 14,
     revelation_place: "madaniyah",
   },
