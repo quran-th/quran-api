@@ -1,3 +1,9 @@
+## [1.35.2](https://github.com/quran-th/quran-api/compare/v1.35.1...v1.35.2) (2027-01-01)
+
+### Bug Fixes
+
+* **surahs:** As-Saff means แถวเรียงที่มั่นคง ([772092f](https://github.com/quran-th/quran-api/commit/772092f80f0df17d9a8d6242afdf702266c5cf1d))
+
 ## [1.35.1](https://github.com/quran-th/quran-api/compare/v1.35.0...v1.35.1) (2026-12-28)
 
 ### Bug Fixes
